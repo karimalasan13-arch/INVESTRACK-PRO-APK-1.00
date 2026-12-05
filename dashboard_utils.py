@@ -29,10 +29,10 @@ def combined_price_charts():
         stock_index = df[["date","price"]].copy() if stock_index is None else stock_index.assign(price=stock_index["price"]+df["price"])
 
     if crypto_index is not None:
-        st.write("Crypto Index")
+        st.write("↗ Crypto Index")
         st.line_chart(crypto_index.set_index("date")["price"])
     if stock_index is not None:
-        st.write("Stock Index")
+        st.write("↗ Stock Index")
         st.line_chart(stock_index.set_index("date")["price"])
 
 def combined_mtd_ytd(rate):
