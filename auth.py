@@ -61,7 +61,7 @@ def _jwt_access_unexpired(access_token: str) -> bool:
 
 
 def _native_guest_client():
-    """A per-Streamlit-session client that cannot automatically rotate guest tokens."""
+    """Session-local client with automatic refresh and persistence disabled."""
     from supabase import ClientOptions, create_client
     from db import SUPABASE_URL, SUPABASE_KEY
     return create_client(
@@ -74,6 +74,7 @@ def _clear_auth_identity():
     """Clear account-specific state without discarding unrelated UI preferences."""
     # A guest-specific client must never carry over to registered sign-in.
     st.session_state.pop('_iv_native_guest_session', None)
+    st.session_state.pop('_iv_native_registered_session', None)
     # Never reuse an SDK client authenticated as a previous identity.
     st.session_state.pop('supabase_client', None)
     for key in ('access_token', 'refresh_token', '_attached_access_token',
@@ -83,15 +84,20 @@ def _clear_auth_identity():
         st.session_state.pop(key, None)
 
 
+def _native_owns_refresh():
+    return bool(st.session_state.get('_iv_native_guest_session') or
+                st.session_state.get('_iv_native_registered_session'))
+
+
 def _attach_session():
     client = get_supabase()
     access = st.session_state.get('access_token')
     refresh = st.session_state.get('refresh_token')
     if not access or not refresh:
         return client
-    if st.session_state.get('_iv_native_guest_session') and not _jwt_access_unexpired(access):
+    if _native_owns_refresh() and not _jwt_access_unexpired(access):
         # Never spend Android's vault refresh token from Streamlit.
-        raise RuntimeError('Native guest access token expired; native restoration required')
+        raise RuntimeError('Native access token expired; native restoration required')
     if (st.session_state.get('_attached_access_token') != access
             or not st.session_state.get('_iv_client_attachment_verified')):
         # Registered sessions retain the original SDK refresh behaviour.
@@ -141,12 +147,10 @@ def restore_verified_session(access_token: str, refresh_token: str) -> bool:
         if not verified or not verified.user or not getattr(verified.user, 'id', None):
             return False
         native_guest = is_anonymous_user(verified.user)
-        if native_guest:
-            # If expired, require a new native vault transaction. Never allow
-            # set_session() to rotate a token outside the Android vault.
-            if not _jwt_access_unexpired(access_token):
-                return False
-            client = _native_guest_client()
+        # Native pairing owns the refresh token for both account types.
+        if not _jwt_access_unexpired(access_token):
+            return False
+        client = _native_guest_client()
         response = client.auth.set_session(
             access_token=access_token, refresh_token=refresh_token
         )
@@ -161,9 +165,11 @@ def restore_verified_session(access_token: str, refresh_token: str) -> bool:
         if not checked or not checked.user or str(checked.user.id) != str(verified.user.id):
             return False
         verified = checked
+        st.session_state.supabase_client = client
         if native_guest:
-            st.session_state.supabase_client = client
             st.session_state._iv_native_guest_session = True
+        else:
+            st.session_state._iv_native_registered_session = True
 
         st.session_state.access_token = restored.access_token
         st.session_state.refresh_token = restored.refresh_token
@@ -222,7 +228,7 @@ def ensure_auth() -> bool:
         return False
     # Never let a native guest use the SDK to rotate an expired token,
     # including while the 30-second identity verification cache is active.
-    if (st.session_state.get('_iv_native_guest_session')
+    if (_native_owns_refresh()
             and not _jwt_access_unexpired(st.session_state.get('access_token', ''))):
         _clear_auth_identity()
         return False
@@ -233,7 +239,8 @@ def ensure_auth() -> bool:
         return True
     try:
         client = _attach_session()
-        result = client.auth.get_user()
+        result = (client.auth.get_user(st.session_state.access_token)
+                  if _native_owns_refresh() else client.auth.get_user())
         if not result or not result.user:
             _clear_auth_identity()
             return False
@@ -244,7 +251,7 @@ def ensure_auth() -> bool:
         st.session_state.user_id = result.user.id
         # Guest credentials belong to Android; do not read back a token
         # possibly rotated by another Supabase SDK session manager.
-        session = None if st.session_state.get('_iv_native_guest_session') else client.auth.get_session()
+        session = None if _native_owns_refresh() else client.auth.get_session()
         if session:
             st.session_state.access_token = session.access_token
             st.session_state.refresh_token = session.refresh_token
@@ -411,7 +418,8 @@ def login_ui():
                     else:
                         try:
                             _clear_auth_identity()
-                            result = get_supabase().auth.sign_in_with_password({'email': email.strip(), 'password': password})
+                            client = _native_guest_client() if remember_me else get_supabase()
+                            result = client.auth.sign_in_with_password({'email': email.strip(), 'password': password})
                             if not result.user or not result.session:
                                 st.error('Login failed.')
                             else:
@@ -427,6 +435,8 @@ def login_ui():
                                 st.session_state.pending_public_page = 'Dashboard'
                                 st.session_state.public_navigation = 'Dashboard'
                                 if remember_me:
+                                    st.session_state.supabase_client = client
+                                    st.session_state._iv_native_registered_session = True
                                     st.session_state['_iv_remember_enroll_pending'] = True
                                 st.rerun()
                         except Exception:
