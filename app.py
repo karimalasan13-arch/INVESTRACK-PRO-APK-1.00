@@ -255,6 +255,18 @@ st.markdown(
         -webkit-text-fill-color: #ffffff !important;
     }
 
+    /* Distinct signup action and consistent Material navigation icons. */
+    [data-testid="stSidebar"] .st-key-sidebar_start_free button {
+        min-height: 48px;
+        border-color: #bef264 !important;
+        box-shadow: 0 4px 14px rgba(132,204,22,.22) !important;
+    }
+    [data-testid="stSidebar"] .st-key-sidebar_start_free button,
+    [data-testid="stSidebar"] .st-key-sidebar_start_free button :is(p,span,div,strong) {
+        color: #0f172a !important;
+        -webkit-text-fill-color: #0f172a !important;
+    }
+
     /* Account Settings: readable dark sidebar expander and form action. */
     [data-testid="stSidebar"] [data-testid="stExpander"] > details > summary {
         background: rgba(255,255,255,.08) !important;
@@ -722,16 +734,16 @@ def write_route_to_url(page_name, article_slug=None):
 # COMMON SITE NAVIGATION
 # -----------------------------------------
 PUBLIC_PAGES = [
-    ("Home", "🏠"),
-    ("Markets & Economy", "🌐"),
-    ("Investor Tools", "🧮"),
-    ("Learn", "📚"),
-    ("Editorial", "🛡️"),
-    ("About", "ℹ️"),
-    ("Privacy", "🔒"),
-    ("Terms", "📜"),
-    ("Contact", "✉️"),
-    ("Login", "🔑"),
+    ("Home", ":material:home:"),
+    ("Markets & Economy", ":material:public:"),
+    ("Investor Tools", ":material:calculate:"),
+    ("Learn", ":material:menu_book:"),
+    ("Editorial", ":material:verified_user:"),
+    ("About", ":material:info:"),
+    ("Privacy", ":material:lock:"),
+    ("Terms", ":material:description:"),
+    ("Contact", ":material:mail:"),
+    ("Login", ":material:login:"),
 ]
 
 
@@ -779,7 +791,8 @@ def render_navigation_buttons(items, selected_page):
     st.sidebar.markdown('<div class="iv-section-label">Navigation</div>', unsafe_allow_html=True)
     for page_name, icon in items:
         if st.sidebar.button(
-            f"{icon}  {page_name}",
+            page_name,
+            icon=icon,
             key=f"nav_{page_name.lower()}",
             type="primary" if page_name == selected_page else "secondary",
             use_container_width=True,
@@ -852,11 +865,11 @@ def render_biometric_enrollment_control(show_controls=True):
         )
         if show_controls:
             st.sidebar.caption("Waiting for Android secure login setup (up to 90 seconds)…")
-        if show_controls and st.sidebar.button("Cancel biometric setup", key="iv_enroll_cancel"):
+        if show_controls and st.sidebar.button("Cancel biometric setup", icon=":material:close:", key="iv_enroll_cancel"):
             st.session_state.pop("_iv_enroll_requested_at", None)
             st.session_state.pop("_iv_enroll_intent", None)
             st.rerun()
-    elif show_controls and st.sidebar.button("🔐  Enable Biometric Login", key="iv_enroll_opt_in",
+    elif show_controls and st.sidebar.button("Enable Biometric Login", icon=":material:fingerprint:", key="iv_enroll_opt_in",
                            use_container_width=True):
         new_intent = _iv_create_enrollment_intent()
         if new_intent:
@@ -897,7 +910,7 @@ def render_marketing_account_settings(user):
     user_id = str(getattr(user, "id", "") or st.session_state.get("user_id", ""))
     if not user_id:
         return
-    with st.sidebar.expander("⚙️  Account Settings", expanded=False):
+    with st.sidebar.expander("Account Settings", expanded=False, icon=":material:settings:"):
         st.markdown("**Email preferences**")
         st.caption("Choose whether to receive product updates, new features and occasional announcements. This does not affect essential account emails.")
         state_key = "_iv_marketing_preference_state"
@@ -948,7 +961,7 @@ def render_profile_section(user):
         st.sidebar.markdown("**Guest account**")
         st.sidebar.caption("Your records are linked to this device's anonymous account. Register before changing devices or uninstalling the app to avoid losing access.")
         # Account management is optional and must never replace a guest UUID silently.
-        with st.sidebar.expander("Account Settings", expanded=False):
+        with st.sidebar.expander("Account Settings", expanded=False, icon=":material:settings:"):
             st.info("Your guest records are linked to this account. Registering must upgrade this same account, not create a different one.")
             st.caption("Guest-to-email upgrade is not enabled yet; we must first verify the Supabase identity-linking and email-confirmation flow.")
             if st.button("Sign in to an existing account", key="iv_guest_switch_account", use_container_width=True):
@@ -973,7 +986,7 @@ def render_profile_section(user):
     render_biometric_enrollment_control(show_controls=False)
     if "profile_panel_open" not in st.session_state:
         st.session_state.profile_panel_open = False
-    if st.sidebar.button("👤  Profile", key="toggle_profile_panel", use_container_width=True):
+    if st.sidebar.button("Profile", icon=":material:person:", key="toggle_profile_panel", use_container_width=True):
         st.session_state.profile_panel_open = not st.session_state.profile_panel_open
         st.rerun()
     if st.session_state.profile_panel_open:
@@ -981,9 +994,9 @@ def render_profile_section(user):
             f'<div class="iv-profile-panel"><strong>Signed in</strong><br><small>{email}</small></div>',
             unsafe_allow_html=True,
         )
-        if st.sidebar.button("📈  Open Dashboard", key="profile_open_dashboard", use_container_width=True):
+        if st.sidebar.button("Open Dashboard", icon=":material:dashboard:", key="profile_open_dashboard", use_container_width=True):
             navigate("Dashboard")
-        if st.sidebar.button("🚪  Logout", key="profile_logout", use_container_width=True):
+        if st.sidebar.button("Logout", icon=":material:logout:", key="profile_logout", use_container_width=True):
             logout()
             st.stop()
     render_marketing_account_settings(user)
@@ -1147,19 +1160,19 @@ def render_public_navigation():
     authenticated = ensure_auth()
     if authenticated:
         navigation_items = [
-            ("Dashboard", "🏠"),
-            ("Cash Flow", "💳"),
-            ("Investments", "📈"),
-            ("Markets & Economy", "🌐"),
-            ("Investor Tools", "🧮"),
-            ("Learn", "📚"),
-            ("About", "ℹ️"),
-            ("Privacy", "🔒"),
-            ("Terms", "📜"),
-            ("Contact", "✉️"),
+            ("Dashboard", ":material:dashboard:"),
+            ("Cash Flow", ":material:account_balance_wallet:"),
+            ("Investments", ":material:trending_up:"),
+            ("Markets & Economy", ":material:public:"),
+            ("Investor Tools", ":material:calculate:"),
+            ("Learn", ":material:menu_book:"),
+            ("About", ":material:info:"),
+            ("Privacy", ":material:lock:"),
+            ("Terms", ":material:description:"),
+            ("Contact", ":material:mail:"),
         ]
     else:
-        navigation_items = [("Dashboard", "🏠"), ("Cash Flow", "💳"), ("Investments", "📈")] + PUBLIC_PAGES
+        navigation_items = [("Dashboard", ":material:dashboard:"), ("Cash Flow", ":material:account_balance_wallet:"), ("Investments", ":material:trending_up:")] + PUBLIC_PAGES
     valid_pages = [name for name, _ in navigation_items]
     apply_pending_navigation(valid_pages, authenticated)
     default_page = "Dashboard"
@@ -1187,13 +1200,12 @@ def render_public_navigation():
         st.session_state.pop("iv_entitlement_snapshot", None)
         st.markdown('<span id="iv-native-entitlement" hidden data-tier="guest"></span>', unsafe_allow_html=True)
 
-    render_navigation_buttons(navigation_items, selected_page)
     if not authenticated:
-        st.sidebar.markdown("---")
-        st.sidebar.caption("Create a free account to manage your finances.")
-        if st.sidebar.button("✨  Start Free", key="sidebar_start_free",
-                             type="primary", use_container_width=True):
+        if st.sidebar.button("Start Free", key="sidebar_start_free",
+                             icon=":material:person_add:", type="primary", use_container_width=True):
             navigate("Login")
+        st.sidebar.caption("Create a free account to manage your finances.")
+    render_navigation_buttons(navigation_items, selected_page)
     return selected_page, authenticated
 
 
