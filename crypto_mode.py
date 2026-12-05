@@ -362,7 +362,7 @@ def render_donut_chart(donut_df, value_col, selected_currency):
 
 
 def crypto_app():
-    st.title("Crypto Dashboard")
+    st.title('▦ Crypto Dashboard')
 
     user_id = st.session_state.get("user_id") or vi.VISITOR_ID
     if vi.is_visitor(user_id):
@@ -375,7 +375,7 @@ def crypto_app():
     invested = load_setting(user_id, "crypto_investment", 0.0)
     holdings = load_crypto_holdings(user_id)
 
-    st.sidebar.header("⚙️ Settings")
+    st.sidebar.header('⚙︎ Settings')
 
     currency_labels = [currency_label(c) for c in CURRENCY_OPTIONS]
 
@@ -405,7 +405,7 @@ def crypto_app():
         step=10.0
     )
 
-    if st.sidebar.button("💾 Save Settings"):
+    if st.sidebar.button('✓ Save Settings'):
         save_setting(user_id, "crypto_currency_index", selected_index)
         save_setting(user_id, "crypto_rate", rate)
         save_setting(user_id, "crypto_investment", invested)
@@ -418,7 +418,7 @@ def crypto_app():
 
     st.sidebar.markdown("---")
 
-    with st.expander("⚙️ Manage Crypto Holdings", expanded=False):
+    with st.expander('⚙︎ Manage Crypto Holdings', expanded=False):
         st.caption("Enter your quantities. The dashboard will show your top 10 holdings by value.")
 
         symbols = list(API_MAP.keys())
@@ -438,7 +438,7 @@ def crypto_app():
                             key=f"crypto_qty_{sym}"
                         )
 
-        if st.button("💾 Save Crypto Holdings"):
+        if st.button('✓ Save Crypto Holdings'):
             save_crypto_holdings(user_id, holdings)
             st.success("Crypto holdings saved")
 
@@ -511,13 +511,13 @@ def crypto_app():
     pnl = total_value - invested
     pnl_pct = (pnl / invested * 100) if invested > 0 else 0.0
 
-    st.subheader("📊 Overview")
+    st.subheader('▦ Overview')
 
     top1, top2, top3 = st.columns(3)
 
-    top1.metric("Portfolio Value", fmt(total_value, selected_currency))
-    top2.metric("Invested", fmt(invested, selected_currency))
-    top3.metric("PnL", fmt(pnl, selected_currency), metric_delta(pnl_pct))
+    top1.metric('▣ Portfolio Value', fmt(total_value, selected_currency))
+    top2.metric('⊕ Invested', fmt(invested, selected_currency))
+    top3.metric('↗ PnL', fmt(pnl, selected_currency), metric_delta(pnl_pct))
 
     history = load_portfolio_history(user_id)
 
@@ -560,19 +560,19 @@ def crypto_app():
 
     bottom1, bottom2 = st.columns(2)
 
-    bottom1.metric("MTD", fmt(mtd_pnl, selected_currency), metric_delta(mtd_pct))
-    bottom2.metric("YTD", fmt(ytd_pnl, selected_currency), metric_delta(ytd_pct))
+    bottom1.metric('↗ MTD', fmt(mtd_pnl, selected_currency), metric_delta(mtd_pct))
+    bottom2.metric('↗ YTD', fmt(ytd_pnl, selected_currency), metric_delta(ytd_pct))
 
     st.markdown("---")
 
-    st.subheader("🏆 Top 10 Crypto Holdings")
+    st.subheader('▤ Top 10 Crypto Holdings')
 
     if top_df.empty:
         st.info("No crypto holdings entered yet.")
     else:
         st.dataframe(top_df, use_container_width=True)
 
-    with st.expander("📂 View All Crypto Assets"):
+    with st.expander('▤ View All Crypto Assets'):
         st.dataframe(
             df.sort_values(value_col, ascending=False),
             use_container_width=True
@@ -581,7 +581,7 @@ def crypto_app():
     col1, col2 = st.columns([1, 3])
 
     with col1:
-        if st.button("📸 Save Snapshot Now", disabled=vi.is_visitor(user_id)):
+        if st.button('◉ Save Snapshot Now', disabled=vi.is_visitor(user_id)):
             if total_value > 0:
                 if force_snapshot(user_id, total_value):
                     st.success("Snapshot saved!")
@@ -594,7 +594,7 @@ def crypto_app():
     if not vi.is_visitor(user_id) and total_value > 0 and not data_degraded:
         autosave_portfolio_value(user_id, total_value, "crypto")
 
-    st.subheader("Portfolio Performance")
+    st.subheader('↗ Portfolio Performance')
     try:
         scheduled_history = pd.DataFrame() if vi.is_visitor(user_id) else hourly_history(user_id, "crypto", rate)
         if not scheduled_history.empty:
@@ -604,7 +604,7 @@ def crypto_app():
     render_portfolio_charts(history, mode="crypto", currency_symbol=selected_currency["symbol"],
                             currency_code=currency_code, invested=invested)
 
-    st.subheader("Allocation")
+    st.subheader('◉ Allocation')
 
     donut_df = build_donut_df(top_df, value_col)
     render_donut_chart(donut_df, value_col, selected_currency)
