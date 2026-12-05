@@ -612,7 +612,7 @@ def bond_form(
 
 
 def bond_app():
-    st.title("Bond & Fixed-Income Dashboard")
+    st.title('▦ Bond & Fixed-Income Dashboard')
     st.caption(
         "Track Treasury bills, government bonds, corporate bonds and "
         "other fixed-income holdings — including instruments without live tickers."
@@ -632,7 +632,7 @@ def bond_app():
     )
     cash = load_setting(user_id, "bond_cash", 0.0)
 
-    st.sidebar.header("⚙️ Bond Settings")
+    st.sidebar.header('⚙︎ Bond Settings')
 
     currency_labels = [currency_label(c) for c in CURRENCY_OPTIONS]
 
@@ -669,7 +669,7 @@ def bond_app():
     )
 
     if st.sidebar.button(
-        "💾 Save Bond Settings",
+        '✓ Save Bond Settings',
         key="save_bond_settings",
     ):
         save_setting(
@@ -696,14 +696,14 @@ def bond_app():
 
     holdings = load_bond_holdings(user_id)
 
-    with st.expander("➕ Add Bond / Fixed-Income Holding", expanded=False):
+    with st.expander('⊕ Add Bond / Fixed-Income Holding', expanded=False):
         new_holding = bond_form(
             "bond_add",
             default_display_currency=currency_code,
         )
 
         if st.button(
-            "Add Holding",
+            '⊕ Add Holding',
             type="primary",
             key="bond_add_button",
             use_container_width=True,
@@ -722,7 +722,7 @@ def bond_app():
                     st.error("The holding could not be saved.")
 
     if holdings:
-        with st.expander("✏️ Edit / Remove Holdings", expanded=False):
+        with st.expander('✎ Edit / Remove Holdings', expanded=False):
             labels = {
                 f"{h.get('name', 'Holding')} · {h.get('issuer', '')} · {h.get('currency_code', '')}": h
                 for h in holdings
@@ -745,7 +745,7 @@ def bond_app():
 
             with edit_col:
                 if st.button(
-                    "💾 Save Changes",
+                    '✓ Save Changes',
                     key=f"bond_save_{selected['id']}",
                     type="primary",
                     use_container_width=True,
@@ -764,7 +764,7 @@ def bond_app():
 
             with delete_col:
                 if st.button(
-                    "🗑️ Remove",
+                    '⊖ Remove',
                     key=f"bond_delete_{selected['id']}",
                     use_container_width=True,
                 ):
@@ -862,24 +862,24 @@ def bond_app():
         else 0.0
     )
 
-    st.subheader("📊 Overview")
+    st.subheader('▦ Overview')
 
     top1, top2, top3, top4 = st.columns(4)
 
     top1.metric(
-        "Fixed-Income Value",
+        '▣ Fixed-Income Value',
         fmt(total_current_value, selected_currency),
     )
     top2.metric(
-        "Principal Invested",
+        '⊕ Principal Invested',
         fmt(total_invested, selected_currency),
     )
     top3.metric(
-        "Income Received",
+        '↙ Income Received',
         fmt(total_income, selected_currency),
     )
     top4.metric(
-        "Total Return",
+        '↗ Total Return',
         fmt(total_return_value, selected_currency),
         metric_delta(total_return_pct),
     )
@@ -887,7 +887,7 @@ def bond_app():
     second1, second2 = st.columns(2)
 
     second1.metric(
-        "Est. Annual Coupon",
+        '↙ Est. Annual Coupon',
         fmt(total_annual_coupon, selected_currency),
     )
 
@@ -898,7 +898,7 @@ def bond_app():
     )
 
     second2.metric(
-        "Portfolio Coupon Yield",
+        '% Portfolio Coupon Yield',
         f"{weighted_yield:.2f}%",
     )
 
@@ -909,7 +909,7 @@ def bond_app():
     )
 
     st.markdown("---")
-    st.subheader("🏦 Fixed-Income Holdings")
+    st.subheader('▣ Fixed-Income Holdings')
 
     if df.empty:
         st.info(
@@ -925,7 +925,7 @@ def bond_app():
 
     history = clean_history(load_portfolio_history(user_id))
 
-    st.subheader("Portfolio Performance")
+    st.subheader('↗ Portfolio Performance')
     try:
         scheduled_history = pd.DataFrame() if vi.is_visitor(user_id) else hourly_history(user_id, "bond", usd_to_display_rate)
         if not scheduled_history.empty:
@@ -937,7 +937,7 @@ def bond_app():
                             pnl_title="Cumulative Return" if "bond" == "bond" else "Cumulative P&L")
 
     st.markdown("---")
-    st.subheader("Allocation")
+    st.subheader('◉ Allocation')
 
     if not df.empty:
         render_allocation_chart(
@@ -955,7 +955,7 @@ def bond_app():
         )
 
     if st.button(
-        "Save Bond Snapshot",
+        '◉ Save Bond Snapshot',
         disabled=vi.is_visitor(user_id),
         key="bond_snapshot",
     ):
