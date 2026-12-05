@@ -326,7 +326,7 @@ def render_password_recovery():
     if not recovery and not error:
         return False
 
-    st.title("Reset your password")
+    st.title("↻  Reset your password")
     if error:
         st.error(error)
         if st.button("Return to login", key="iv_recovery_error_back"):
@@ -406,7 +406,7 @@ def login_ui():
         st.markdown('<div style="text-align:center;color:#334155;font-size:14px;margin:2px 0 4px">Manage cashflow and track investments.</div>', unsafe_allow_html=True)
         with st.container(border=True):
             if view == 'login':
-                st.markdown('<div style="font-size:19px;font-weight:750;color:#0f172a;margin:2px 0 3px">Welcome back</div>', unsafe_allow_html=True)
+                st.markdown('<div style="font-size:19px;font-weight:750;color:#0f172a;margin:2px 0 3px">⇥&nbsp; Welcome back</div>', unsafe_allow_html=True)
                 with st.form('iv_login_form', enter_to_submit=False):
                     email = st.text_input('Email address', placeholder='Email address', label_visibility='collapsed', key='login_email')
                     password = st.text_input('Password', type='password', placeholder='Password', label_visibility='collapsed', key='login_pass')
@@ -445,7 +445,7 @@ def login_ui():
                     st.session_state.iv_auth_view = 'reset'
                     st.rerun()
             elif view == 'signup':
-                st.markdown('**Create an account**')
+                st.markdown('**⊕  Create an account**')
                 with st.form('iv_signup_form'):
                     email = st.text_input('Email address', placeholder='Email address', label_visibility='collapsed', key='signup_email')
                     password = st.text_input('Password', type='password', placeholder='Password (at least 6 characters)', label_visibility='collapsed', key='signup_pass')
@@ -486,7 +486,7 @@ def login_ui():
                         except Exception:
                             st.error('Could not create account. Please try again.')
             else:
-                st.markdown('**Reset your password**')
+                st.markdown('**↻  Reset your password**')
                 st.caption('Enter your account email to receive a password reset link.')
                 with st.form('iv_reset_form'):
                     email = st.text_input('Email address', placeholder='Email address', label_visibility='collapsed', key='iv_reset_email')
