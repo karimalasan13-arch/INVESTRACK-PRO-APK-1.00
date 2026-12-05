@@ -294,7 +294,7 @@ def overview_app():
         """,
         unsafe_allow_html=True,
     )
-    st.title("Unified Portfolio Overview")
+    st.title("▦ Unified Portfolio Overview")
     st.caption(
         "One view across Crypto, Stocks, ETFs and Bonds / Fixed Income."
     )
@@ -314,7 +314,7 @@ def overview_app():
     default_master_rate = 14.5 if master_currency["code"] == "GHS" else 1.0
     master_rate = load_setting(user_id, "overview_rate", default_master_rate)
 
-    st.sidebar.header("🌐 Unified Overview")
+    st.sidebar.header("▦ Unified Overview")
 
     labels = [currency_label(c) for c in CURRENCY_OPTIONS]
     selected_label = st.sidebar.selectbox(
@@ -342,7 +342,7 @@ def overview_app():
         st.sidebar.caption("FX rate is manually editable. Initial suggested rate is indicative, not live; verify before saving.")
 
     if st.sidebar.button(
-        "💾 Save Overview Settings",
+        "✓ Save Overview Settings",
         key="save_overview_settings",
     ):
         save_setting(user_id, "overview_currency_index", selected_index)
@@ -578,20 +578,20 @@ def overview_app():
     m1, m2, m3, m4 = st.columns(4)
 
     m1.metric(
-        "Total Portfolio Value",
+        "▣ Total Portfolio Value",
         fmt(total_value, master_currency),
     )
     m2.metric(
-        "Total Invested",
+        "⊕ Total Invested",
         fmt(total_invested, master_currency),
     )
     m3.metric(
-        "Total Return",
+        "↗ Total Return",
         fmt(total_return, master_currency),
         pct_delta(total_return_pct),
     )
     m4.metric(
-        "Total Cash",
+        "▣ Total Cash",
         fmt(total_cash, master_currency),
     )
 
@@ -616,7 +616,7 @@ def overview_app():
     class_df = pd.DataFrame(class_rows)
 
     st.markdown("---")
-    st.subheader("Asset-Class Breakdown")
+    st.subheader("▦ Asset-Class Breakdown")
 
     card1, card2, card3, card4 = st.columns(4)
 
@@ -647,7 +647,7 @@ def overview_app():
         )
 
         col.metric(
-            label,
+            f"{dict(Crypto='◇', Stocks='↗', ETFs='▦', Bonds='▤')[label]} {label}",
             fmt(value, master_currency),
             f"{allocation:.1f}% of portfolio",
         )
@@ -658,7 +658,7 @@ def overview_app():
     left, right = st.columns([1.15, 1])
 
     with left:
-        st.subheader("Portfolio Allocation")
+        st.subheader("◉ Portfolio Allocation")
         build_asset_class_donut(class_df, master_currency)
 
     # ---------------------------------------------------------
@@ -667,7 +667,7 @@ def overview_app():
     holdings_df = pd.DataFrame(holding_rows)
 
     with right:
-        st.subheader("Portfolio Health")
+        st.subheader("ⓘ Portfolio Health")
 
         positive_holdings = (
             holdings_df[holdings_df["Value"] > 0].copy()
@@ -694,12 +694,12 @@ def overview_app():
                 else 0.0
             )
             st.metric(
-                "Largest Holding",
+                "◇ Largest Holding",
                 str(largest["Holding"]),
                 f"{largest_pct:.1f}% of portfolio",
             )
         else:
-            st.metric("Largest Holding", "—")
+            st.metric("◇ Largest Holding", "—")
 
         largest_class_df = class_df[
             class_df["Asset Class"] != "Cash"
@@ -708,18 +708,18 @@ def overview_app():
         if not largest_class_df.empty and total_value > 0:
             largest_class = largest_class_df.iloc[0]
             st.metric(
-                "Largest Asset Class",
+                "◇ Largest Asset Class",
                 str(largest_class["Asset Class"]),
                 f"{largest_class['Value'] / total_value * 100:.1f}% of portfolio",
             )
 
         h1, h2 = st.columns(2)
         h1.metric(
-            "Tracked Holdings",
+            "▤ Tracked Holdings",
             int(len(non_cash)) if not non_cash.empty else 0,
         )
         h2.metric(
-            "Cash Allocation",
+            "▣ Cash Allocation",
             (
                 f"{total_cash / total_value * 100:.1f}%"
                 if total_value > 0
@@ -741,7 +741,7 @@ def overview_app():
     # TOP HOLDINGS
     # ---------------------------------------------------------
     st.markdown("---")
-    st.subheader("Top Holdings Across Your Portfolio")
+    st.subheader("▤ Top Holdings Across Your Portfolio")
 
     if holdings_df.empty:
         st.info(
@@ -791,7 +791,7 @@ def overview_app():
     # that may have been recorded in different display currencies.
     # ---------------------------------------------------------
     st.markdown("---")
-    st.subheader("Unified Portfolio Performance")
+    st.subheader("↗ Unified Portfolio Performance")
     history = clean_history(load_overview_history(user_id))
     try:
         scheduled_history = pd.DataFrame() if vi.is_visitor(user_id) else hourly_history(user_id, "overview", master_rate)
@@ -806,7 +806,7 @@ def overview_app():
 
     with snap_col:
         if st.button(
-            "📸 Save Unified Snapshot",
+            "◉ Save Unified Snapshot",
             disabled=vi.is_visitor(user_id),
             key="overview_manual_snapshot",
             use_container_width=True,
