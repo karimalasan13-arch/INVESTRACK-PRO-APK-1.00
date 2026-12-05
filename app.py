@@ -1274,7 +1274,7 @@ def render_home_page(authenticated):
     left, right = st.columns([1.2, 1])
     with left:
         st.markdown(
-            """<div class="iv-card"><h3>💳 Cash Flow Management</h3>
+            """<div class="iv-card"><h3>▣ Cash Flow Management</h3>
             <p>Designed for personal and business finances: income, expenses,
             balances and clearer money decisions.</p>
             </div>""",
@@ -1285,7 +1285,7 @@ def render_home_page(authenticated):
             navigate("Cash Flow" if authenticated else "Login")
     with right:
         st.markdown(
-            """<div class="iv-card"><h3>📈 Investment Tracking</h3>
+            """<div class="iv-card"><h3>↗ Investment Tracking</h3>
             <p>Track stocks, ETFs, bonds and cryptocurrency from a unified
             portfolio dashboard.</p></div>""",
             unsafe_allow_html=True,
@@ -1297,11 +1297,11 @@ def render_home_page(authenticated):
     st.markdown("### Explore more")
     market_col, tool_col = st.columns(2)
     with market_col:
-        if st.button("🌐 Markets & Economy", key="home_markets",
+        if st.button("◎ Markets & Economy", key="home_markets",
                      use_container_width=True):
             navigate("Markets & Economy")
     with tool_col:
-        if st.button("🧮 Investor Tools", key="home_tools",
+        if st.button("▦ Investor Tools", key="home_tools",
                      use_container_width=True):
             navigate("Investor Tools")
     render_live_market_news(compact=True)
@@ -1379,12 +1379,12 @@ def render_markets_economy_page():
     st.markdown("### Economic news themes worth following")
     st.markdown("""
     <div class="iv-info-grid">
-        <div class="iv-info-card"><h4>🏦 Monetary policy</h4><p>Interest rates, balance sheets, central-bank guidance and bond-market expectations.</p></div>
-        <div class="iv-info-card"><h4>📉 Inflation</h4><p>Consumer prices, producer prices, services inflation, wages and inflation expectations.</p></div>
-        <div class="iv-info-card"><h4>👷 Employment</h4><p>Job creation, unemployment, wages, participation and claims data.</p></div>
-        <div class="iv-info-card"><h4>🏭 Growth</h4><p>GDP, business surveys, industrial activity, consumer spending and recession risk.</p></div>
-        <div class="iv-info-card"><h4>💵 Currencies & yields</h4><p>Exchange-rate moves and government-bond yields often transmit macroeconomic news across markets.</p></div>
-        <div class="iv-info-card"><h4>🛢️ Commodities</h4><p>Oil, gold and other commodities can reflect inflation, geopolitics, demand and safe-haven flows.</p></div>
+        <div class="iv-info-card"><h4>▥ Monetary policy</h4><p>Interest rates, balance sheets, central-bank guidance and bond-market expectations.</p></div>
+        <div class="iv-info-card"><h4>↘ Inflation</h4><p>Consumer prices, producer prices, services inflation, wages and inflation expectations.</p></div>
+        <div class="iv-info-card"><h4>♙ Employment</h4><p>Job creation, unemployment, wages, participation and claims data.</p></div>
+        <div class="iv-info-card"><h4>▥ Growth</h4><p>GDP, business surveys, industrial activity, consumer spending and recession risk.</p></div>
+        <div class="iv-info-card"><h4>¤ Currencies & yields</h4><p>Exchange-rate moves and government-bond yields often transmit macroeconomic news across markets.</p></div>
+        <div class="iv-info-card"><h4>◇ Commodities</h4><p>Oil, gold and other commodities can reflect inflation, geopolitics, demand and safe-haven flows.</p></div>
     </div>
     """, unsafe_allow_html=True)
     st.markdown("""<div class="iv-note"><strong>Calendar data note:</strong> Live financial news is now connected through Marketaux. The economic-calendar section remains educational until a suitable licensed calendar source is connected, so InvesTrack Pro does not display fabricated or stale release values.</div>""", unsafe_allow_html=True)
@@ -2146,10 +2146,10 @@ def render_learn_page():
     )
 
     categories = [
-        ("Portfolio Management", "📊"),
-        ("Investing Basics", "📘"),
-        ("Macroeconomics", "🌐"),
-        ("Markets", "📈"),
+        ("Portfolio Management", "▦"),
+        ("Investing Basics", "▤"),
+        ("Macroeconomics", "◎"),
+        ("Markets", "↗"),
     ]
 
     for category, icon in categories:
@@ -2706,7 +2706,7 @@ def render_partner_cta():
             'background:linear-gradient(135deg,#0f172a,#1e293b);'
             'color:white;margin:14px 0;">'
             '<h4 style="margin:0 0 8px 0;color:white;">'
-            '📊 Investment Insights</h4>'
+            '▦ Investment Insights</h4>'
             '<p style="margin:0;color:#d1d5db;line-height:1.6;">'
             'Monitor your investments across multiple asset classes '
             'from one convenient dashboard.</p>'
@@ -2761,7 +2761,7 @@ def render_dashboard():
             st.query_params["iv_mode"] = new_mode.lower()
 
 
-    st.markdown("### 📊 Investment Mode")
+    st.markdown("### ▦ Investment Mode")
     st.radio(
         "Investment mode",
         mode_options,
@@ -2828,14 +2828,14 @@ def render_financial_hub():
         st.info("Explore freely with sample data. Sign in when you are ready to save your finances.")
     cash, invest = st.columns([1.2, 1])
     with cash:
-        st.subheader("💳 Cash Flow")
+        st.subheader("▣ Cash Flow")
         st.write("Personal and business financial management.")
         st.caption("Record income and expenses, manage accounts and review cash flow reports.")
         if st.button("Open Cash Flow →", key="hub_cash", type="primary",
                      use_container_width=True):
             navigate("Cash Flow")
     with invest:
-        st.subheader("📈 Investments")
+        st.subheader("↗ Investments")
         st.write("Your existing multi-asset portfolio dashboard.")
         if st.button("Open Investments →", key="hub_invest",
                      use_container_width=True):
@@ -2843,9 +2843,9 @@ def render_financial_hub():
     # Central Premium entry point, available only in an authenticated session.
     if ensure_auth() and not __import__("auth").is_anonymous_user():
         st.markdown("---")
-        st.subheader("✨ Upgrade Your Experience")
+        st.subheader("◇ Upgrade Your Experience")
         st.caption("Enjoy fewer ads with Premium Lite or go completely ad-free with Premium Plus.")
-        if st.button("✨ Explore Premium Plans →", key="hub_premium_upgrade",
+        if st.button("◇ Explore Premium Plans →", key="hub_premium_upgrade",
                      use_container_width=True):
             import uuid
             event_id = uuid.uuid4().hex
@@ -2856,11 +2856,11 @@ def render_financial_hub():
     st.divider()
     a, b = st.columns(2)
     with a:
-        if st.button("🌐 Markets & Economy", key="hub_markets",
+        if st.button("◎ Markets & Economy", key="hub_markets",
                      use_container_width=True):
             navigate("Markets & Economy")
     with b:
-        if st.button("🧮 Investor Tools", key="hub_tools",
+        if st.button("▦ Investor Tools", key="hub_tools",
                      use_container_width=True):
             navigate("Investor Tools")
 
