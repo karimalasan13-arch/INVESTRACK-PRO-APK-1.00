@@ -351,7 +351,7 @@ def render_donut_chart(donut_df, value_col, selected_currency):
 
 
 def stock_app():
-    st.title("Stock Portfolio Dashboard")
+    st.title('▦ Stock Portfolio Dashboard')
 
     if "user_id" not in st.session_state:
         st.error("User not logged in.")
@@ -368,7 +368,7 @@ def stock_app():
 
     holdings = load_stock_holdings(user_id)
 
-    st.sidebar.header("⚙️ Settings")
+    st.sidebar.header('⚙︎ Settings')
 
     currency_labels = [currency_label(c) for c in CURRENCY_OPTIONS]
 
@@ -398,7 +398,7 @@ def stock_app():
         step=10.0
     )
 
-    if st.sidebar.button("💾 Save Settings"):
+    if st.sidebar.button('✓ Save Settings'):
         save_setting(user_id, "stock_currency_index", selected_index)
         save_setting(user_id, "stock_rate", rate)
         save_setting(user_id, "stock_investment", invested)
@@ -411,7 +411,7 @@ def stock_app():
 
     st.sidebar.markdown("---")
 
-    with st.expander("⚙️ Manage Stock Holdings", expanded=False):
+    with st.expander('⚙︎ Manage Stock Holdings', expanded=False):
         st.caption("Enter your quantities. The dashboard will show your top 10 holdings by value.")
 
         symbols = list(STOCK_MAP.keys())
@@ -438,7 +438,7 @@ def stock_app():
             key="stock_cash_input"
         )
 
-        if st.button("💾 Save Stock Holdings"):
+        if st.button('✓ Save Stock Holdings'):
             save_stock_holdings(user_id, holdings)
             save_setting(user_id, "stock_cash", cash)
             st.success("Stock holdings saved")
@@ -507,13 +507,13 @@ def stock_app():
     pnl = total_value - invested
     pnl_pct = (pnl / invested * 100) if invested > 0 else 0.0
 
-    st.subheader("📊 Overview")
+    st.subheader('▦ Overview')
 
     top1, top2, top3 = st.columns(3)
 
-    top1.metric("Portfolio Value", fmt(total_value, selected_currency))
-    top2.metric("Invested", fmt(invested, selected_currency))
-    top3.metric("PnL", fmt(pnl, selected_currency), metric_delta(pnl_pct))
+    top1.metric('▣ Portfolio Value', fmt(total_value, selected_currency))
+    top2.metric('⊕ Invested', fmt(invested, selected_currency))
+    top3.metric('↗ PnL', fmt(pnl, selected_currency), metric_delta(pnl_pct))
 
     history = clean_history(load_portfolio_history(user_id))
 
@@ -544,25 +544,25 @@ def stock_app():
 
     bottom1, bottom2 = st.columns(2)
 
-    bottom1.metric("MTD", fmt(mtd_pnl, selected_currency), metric_delta(mtd_pct))
-    bottom2.metric("YTD", fmt(ytd_pnl, selected_currency), metric_delta(ytd_pct))
+    bottom1.metric('↗ MTD', fmt(mtd_pnl, selected_currency), metric_delta(mtd_pct))
+    bottom2.metric('↗ YTD', fmt(ytd_pnl, selected_currency), metric_delta(ytd_pct))
 
     st.markdown("---")
 
-    st.subheader("🏆 Top 10 Stock Holdings")
+    st.subheader('▤ Top 10 Stock Holdings')
 
     if top_df.empty:
         st.info("No stock holdings entered yet.")
     else:
         st.dataframe(top_df, use_container_width=True)
 
-    with st.expander("📂 View All Stock Assets"):
+    with st.expander('▤ View All Stock Assets'):
         st.dataframe(
             df.sort_values(value_col, ascending=False),
             use_container_width=True
         )
 
-    st.subheader("Portfolio Performance")
+    st.subheader('↗ Portfolio Performance')
     try:
         scheduled_history = hourly_history(user_id, "stock", rate)
         if not scheduled_history.empty:
@@ -575,7 +575,7 @@ def stock_app():
 
     st.markdown("---")
 
-    st.subheader("Allocation")
+    st.subheader('◉ Allocation')
 
     donut_df = build_donut_df(top_df, value_col)
     render_donut_chart(donut_df, value_col, selected_currency)
@@ -583,6 +583,6 @@ def stock_app():
     if total_value > 0 and not data_degraded:
         autosave_portfolio_value(user_id, total_value, "stock")
 
-    if st.button("Save Snapshot"):
+    if st.button('◉ Save Snapshot'):
         if total_value > 0 and not data_degraded:
             force_snapshot(user_id, total_value)
