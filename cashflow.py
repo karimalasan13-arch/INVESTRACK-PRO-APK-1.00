@@ -110,10 +110,10 @@ def _responsive_cashflow_styles():
 def _cashflow_kpis(currency, balances, income, expenses):
     from html import escape
     cards = [
-        ('Account balances', balances),
-        ('Income recorded', income),
-        ('Expenses recorded', expenses),
-        ('Net cash flow', income - expenses),
+        ('▣ Account balances', balances),
+        ('↙ Income recorded', income),
+        ('↗ Expenses recorded', expenses),
+        ('⇄ Net cash flow', income - expenses),
     ]
     content = ''.join(
         '<div class="cf-kpi-card">'
@@ -154,10 +154,10 @@ def render_cashflow(visitor=False):
     if not user_id:
         st.warning('Sign in to access Cash Flow.')
         return
-    st.title('💳 Cash Flow Management')
+    st.title('▣ Cash Flow Management')
     if visitor:
         st.info('DEMO MODE — All figures and transactions are illustrative. Changes last only for this browsing session and are never saved to your account.')
-        if st.button('Reset demo Cash Flow', key='iv_cf_reset_demo'):
+        if st.button('↻ Reset demo Cash Flow', key='iv_cf_reset_demo'):
             from visitor_cashflow_store import reset
             reset()
             st.rerun()
@@ -197,7 +197,9 @@ def render_cashflow(visitor=False):
     # st.tabs renders every tab on each rerun and cannot reliably detect tab clicks
     # on older Streamlit releases.
     sections = ['➕ Record transaction', '📜 Transaction history', '🏦 Accounts', '📊 Reports', '⚙️ Workspace']
+    section_labels = dict(zip(sections, ['⊕ Record transaction', '▤ Transaction history', '▣ Accounts', '▦ Reports', '⚙︎ Workspace']))
     section = st.radio('Cash flow section', sections, horizontal=True, key='cf_section',
+                       format_func=section_labels.__getitem__,
                        on_change=_cashflow_section_changed)
     if section == sections[0]:
         if not accounts:
@@ -227,7 +229,7 @@ def render_cashflow(visitor=False):
                 party = st.text_input('Paid to / received from', placeholder='e.g. Supermarket, client, employer, supplier')
                 description = st.text_area('What was this for?', placeholder='Describe exactly what the money was spent on or received for')
                 reference = st.text_input('Receipt / transaction reference (optional)')
-                submitted = st.form_submit_button('Add temporary transaction' if visitor else 'Save transaction', type='primary', use_container_width=True)
+                submitted = st.form_submit_button('⊕ Add temporary transaction' if visitor else '✓ Save transaction', type='primary', use_container_width=True)
             if submitted:
                 if tx_kind == 'Transfer' and (len(accounts) < 2 or target_id == source_id):
                     st.error('Transfers require two different accounts.')
@@ -246,7 +248,7 @@ def render_cashflow(visitor=False):
                         st.error(f'Could not save transaction: {exc}')
 
     if section == sections[1]:
-        st.subheader('Transaction history')
+        st.subheader('▤ Transaction history')
         if not transactions:
             st.info('Your dated income and expense records will appear here.')
         else:
@@ -265,13 +267,13 @@ def render_cashflow(visitor=False):
                      'Description': t.get('description') or '', 'Reference': t.get('reference') or ''} for t in visible]
             df = pd.DataFrame(rows)
             st.dataframe(df, use_container_width=True, hide_index=True)
-            st.download_button('Download filtered history (CSV)', df.to_csv(index=False).encode('utf-8-sig'),
+            st.download_button('↓ Download filtered history (CSV)', df.to_csv(index=False).encode('utf-8-sig'),
                                file_name=f'investrack_{kind}_transactions.csv', mime='text/csv')
             if visible:
                 options = {t['id']: f"{t['occurred_on']} · {t['kind']} · {_money(t['amount'], currency)} · {t.get('counterparty') or t.get('category')}" for t in visible}
                 chosen_id = st.selectbox('Select transaction to correct or delete', list(options), format_func=lambda x: options[x], key=f'cf_edit_select_{kind}')
                 selected = next(t for t in visible if t['id'] == chosen_id)
-                with st.expander('Edit selected transaction'):
+                with st.expander('✎ Edit selected transaction'):
                     with st.form(f'cf_edit_{kind}_{chosen_id}'):
                         edit_date = st.date_input('Transaction date', date.fromisoformat(selected['occurred_on']))
                         edit_amount = st.number_input('Amount', min_value=0.01, value=float(selected['amount']), format='%.2f')
@@ -294,7 +296,7 @@ def render_cashflow(visitor=False):
                         edit_party = st.text_input('Paid to / received from', value=selected.get('counterparty') or '')
                         edit_description = st.text_area('Description', value=selected.get('description') or '')
                         edit_reference = st.text_input('Reference', value=selected.get('reference') or '')
-                        save_edit = st.form_submit_button('Save changes')
+                        save_edit = st.form_submit_button('✓ Save changes')
                     if save_edit:
                         if not edit_category.strip():
                             st.error('Category is required.')
@@ -304,23 +306,23 @@ def render_cashflow(visitor=False):
                                 st.success('Temporary demo transaction updated.' if visitor else 'Transaction updated.')
                                 _rerun()
                             except Exception as exc: st.error(f'Update failed: {exc}')
-                with st.expander('Delete selected transaction'):
+                with st.expander('⊖ Delete selected transaction'):
                     confirm = st.checkbox('I understand this permanently deletes the selected record.', key=f'cf_confirm_{kind}_{chosen_id}')
-                    if st.button('Delete transaction', disabled=not confirm, key=f'cf_delete_{kind}_{chosen_id}'):
+                    if st.button('⊖ Delete transaction', disabled=not confirm, key=f'cf_delete_{kind}_{chosen_id}'):
                         try:
                             _db().table('cf_transactions').delete().eq('id', chosen_id).eq('workspace_id', ws['id']).execute()
                             _rerun()
                         except Exception as exc: st.error(f'Delete failed: {exc}')
 
     if section == sections[2]:
-        st.subheader('Your accounts')
+        st.subheader('▣ Your accounts')
         if accounts:
             st.dataframe([{'Account': a['name'], 'Type': a['account_type'], 'Balance': _money(movements[a['id']], currency)} for a in accounts], use_container_width=True, hide_index=True)
         with st.form(f'cf_account_{kind}', clear_on_submit=True):
             name = st.text_input('Account name', placeholder='e.g. Main bank, Mobile money, Cash wallet')
             account_type = st.selectbox('Account type', ['Bank', 'Mobile money', 'Cash', 'Other'])
             opening = st.number_input('Opening balance', value=0.0, step=100.0, format='%.2f', help='Balance before your first recorded transaction. Do not add it again as income.')
-            create = st.form_submit_button('Add account')
+            create = st.form_submit_button('⊕ Add account')
         if create:
             if not name.strip(): st.error('Enter an account name.')
             else:
@@ -331,7 +333,7 @@ def render_cashflow(visitor=False):
 
         if accounts:
             st.divider()
-            st.subheader('Remove an account')
+            st.subheader('⊖ Remove an account')
             st.caption('Accounts with recorded income, expenses or transfers cannot be deleted. '
                        'This protects your transaction history and financial reports.')
             account_by_id = {a['id']: a for a in accounts}
@@ -347,7 +349,7 @@ def render_cashflow(visitor=False):
                 confirm_remove = st.checkbox(
                     'I understand this will permanently remove the account and its opening balance.',
                     key=f'cf_remove_confirm_{kind}_{remove_id}')
-                if st.button('Delete selected account', type='secondary',
+                if st.button('⊖ Delete selected account', type='secondary',
                              disabled=not confirm_remove,
                              key=f'cf_remove_button_{kind}_{remove_id}'):
                     try:
@@ -361,8 +363,8 @@ def render_cashflow(visitor=False):
                         st.error('Could not remove the account. Check for linked transactions.')
 
     if section == sections[3]:
-        st.subheader('Cash flow reports')
-        st.caption('💡 Chart display tip: If a chart shifts out of position or becomes hidden, double-tap the chart area to restore its original view.')
+        st.subheader('▦ Cash flow reports')
+        st.caption('ⓘ Chart display tip: If a chart shifts out of position or becomes hidden, double-tap the chart area to restore its original view.')
         if not transactions:
             st.info('Add transactions to see monthly trends and spending categories.')
         else:
@@ -377,17 +379,17 @@ def render_cashflow(visitor=False):
             expenses = [t for t in transactions if t['kind'] == 'expense']
             if expenses:
                 categories = pd.DataFrame([{'Category': t['category'], 'Amount': float(t['amount'])} for t in expenses])
-                st.subheader('Where your money went')
+                st.subheader('▦ Where your money went')
                 st.bar_chart(categories.groupby('Category')['Amount'].sum().sort_values(ascending=False))
 
     if section == sections[4]:
-        st.subheader('Workspace settings')
+        st.subheader('⚙︎ Workspace settings')
         st.write(f'Workspace: **{ws["name"]}** · Type: **{kind_label}**')
         st.caption('Each workspace has its own accounts, transactions and reporting currency.')
         if not transactions and not accounts:
             options = ['USD', 'GHS', 'GBP', 'EUR', 'NGN', 'PHP', 'KES', 'ZAR', 'CAD', 'AUD']
             choice = st.selectbox('Reporting currency', options, index=options.index(currency) if currency in options else 0)
-            if st.button('Save currency', key=f'cf_currency_save_{kind}'):
+            if st.button('✓ Save currency', key=f'cf_currency_save_{kind}'):
                 _db().table('cf_workspaces').update({'currency': choice}).eq('id', ws['id']).execute()
                 _rerun()
         else:
